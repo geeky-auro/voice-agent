@@ -18,6 +18,11 @@ def fresh_db():
     db.connect(":memory:")
 
 
+def use_claude(monkeypatch, fake):
+    monkeypatch.setattr(config, "LLM_PROVIDER", "anthropic")
+    monkeypatch.setattr(agent, "_anthropic_client", fake)
+
+
 class FakeClaude:
     """Replays scripted responses and records the requests it got."""
 
@@ -43,14 +48,14 @@ def msg(stop, *blocks):
     return NS(stop_reason=stop, content=list(blocks), stop_details=None)
 
 
-def test_agent_runs_tools_then_replies(monkeypatch):
+def test_claude_runs_tools_then_replies(monkeypatch):
     fake = FakeClaude([
         msg("tool_use",
             tool_use("t1", "record_stock_in", {"items": [{"product": "Maggi", "qty": 10}]}),
             tool_use("t2", "record_sale", {"items": [{"product": "Maggi", "qty": 3}]})),
         msg("end_turn", text("Maggi 10 aaye, 3 bike. Ab *7 packet* bacha hai.")),
     ])
-    monkeypatch.setattr(agent, "_client", fake)
+    use_claude(monkeypatch, fake)
 
     reply = agent.handle_message(SHOP, "10 packet Maggi aaye, 3 bik gaye", message_id="wamid.1")
 
@@ -72,14 +77,14 @@ def test_tool_error_is_reported_to_claude(monkeypatch):
         msg("tool_use", tool_use("t1", "record_sale", {"items": [{"product": "Kurkure", "qty": 2}]})),
         msg("end_turn", text("Kurkure abhi stock mein nahi hai. Pehle kitne aaye the?")),
     ])
-    monkeypatch.setattr(agent, "_client", fake)
+    use_claude(monkeypatch, fake)
     agent.handle_message(SHOP, "2 Kurkure bike")
     result = fake.requests[1]["messages"][-1]["content"][0]
     assert result["is_error"] is True and "Kurkure" in result["content"]
 
 
 def test_refusal_gives_fallback(monkeypatch):
-    monkeypatch.setattr(agent, "_client", FakeClaude([msg("refusal")]))
+    use_claude(monkeypatch, FakeClaude([msg("refusal")]))
     assert agent.handle_message(SHOP, "hello") == agent.FALLBACK_REPLY
 
 
@@ -132,7 +137,7 @@ def test_voice_note_end_to_end(client, monkeypatch):
         return "10 packet Maggi aaye, 3 bik gaye"
 
     monkeypatch.setattr(stt, "transcribe", fake_stt)
-    monkeypatch.setattr(agent, "_client", FakeClaude([
+    use_claude(monkeypatch, FakeClaude([
         msg("tool_use",
             tool_use("t1", "record_stock_in", {"items": [{"product": "Maggi", "qty": 10}]}),
             tool_use("t2", "record_sale", {"items": [{"product": "Maggi", "qty": 3}]})),

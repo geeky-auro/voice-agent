@@ -1,0 +1,4 @@
+# Only for regenerating the demo video (scripts/make_demo.py)
+-r requirements.txt
+piper-tts>=1.2
+playwright>=1.40

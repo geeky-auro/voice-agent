@@ -77,7 +77,16 @@ def test_alias_and_set_stock():
     inv.record_stock_in(SHOP, [{"product": "Maggi", "qty": 10}])
     inv.update_product(SHOP, "Maggi", add_alias="मैगी", set_stock=8, low_threshold=3)
     p = inv.get_stock(SHOP, "मैगी")
-    assert p["product"] == "Maggi" and p["stock"] == 8 and p["low_stock_at"] == 3
+    assert p["product"] == "Maggi" and p["stock"] == 8 and "LOW_STOCK" not in p
+    p = inv.record_sale(SHOP, [{"product": "Maggi", "qty": 5}])["items"][0]
+    assert p["LOW_STOCK"] is True and p["low_stock_at"] == 3
+
+
+def test_zero_amount_from_model_is_ignored():
+    inv.record_stock_in(SHOP, [{"product": "Maggi", "qty": 10}])
+    inv.update_product(SHOP, "Maggi", sell_price=14)
+    r = inv.record_sale(SHOP, [{"product": "Maggi", "qty": 3, "amount": 0}])
+    assert r["items"][0]["amount"] == 42
 
 
 def test_shops_are_isolated():

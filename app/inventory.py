@@ -93,12 +93,13 @@ def _qty(value) -> float:
 
 
 def _view(p: dict) -> dict:
-    out = {"product": p["name"], "stock": _num(p["qty"]), "unit": p["unit"],
-           "low_stock_at": _num(p["low_threshold"])}
+    out = {"product": p["name"], "stock": _num(p["qty"]), "unit": p["unit"]}
     if p["sell_price"] is not None:
         out["price_per_unit"] = _num(p["sell_price"])
+    # Only show the threshold when it matters; small models otherwise "warn" at 7/5.
     if p["qty"] <= p["low_threshold"]:
         out["LOW_STOCK"] = True
+        out["low_stock_at"] = _num(p["low_threshold"])
     return out
 
 
@@ -155,6 +156,9 @@ def record_sale(shop_id: str, items: list[dict]) -> dict:
         product = _require(shop_id, str(item.get("product", "")))
         qty = _qty(item.get("qty"))
         amount = item.get("amount")
+        # Models sometimes fill optional fields with 0; a sale for ₹0 is never meant.
+        if amount is not None and (not isinstance(amount, (int, float)) or amount <= 0):
+            amount = None
         if amount is None and product["sell_price"] is not None:
             amount = product["sell_price"] * qty
         resolved.append((product, qty, amount))

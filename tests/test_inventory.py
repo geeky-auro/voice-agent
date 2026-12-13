@@ -20,6 +20,12 @@ def test_stock_in_creates_then_adds():
     assert r["items"][0]["stock"] == 15
 
 
+def test_no_low_stock_warning_on_arrival():
+    r = inv.record_stock_in(SHOP, [{"product": "Tata Salt", "qty": 5, "unit": "kg"}])
+    assert "LOW_STOCK" not in r["items"][0]
+    assert inv.low_stock(SHOP)["low_stock"][0]["product"] == "Tata Salt"  # still listed if asked
+
+
 def test_fuzzy_match_avoids_duplicates():
     inv.record_stock_in(SHOP, [{"product": "Parle-G", "qty": 20}])
     inv.record_stock_in(SHOP, [{"product": "Parle G", "qty": 5}])

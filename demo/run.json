@@ -1,0 +1,61 @@
+{
+  "llm": "ollama · qwen3:4b-instruct",
+  "stt": "whisper_local · medium",
+  "messages": [
+    {
+      "audio": "audio/note1.ogg",
+      "heard": "10 packet Maggi aaye, 3 bik gaye.",
+      "tools": [
+        "record_stock_in({\"items\": [{\"product\": \"Maggi\", \"qty\": 10, \"unit\": \"packet\"}]})",
+        "record_sale({\"items\": [{\"product\": \"Maggi\", \"qty\": 3}]})"
+      ],
+      "reply": "10 packet Maggi aaye, 3 bik gaye.  \nNow Maggi stock = 7 packet. ✅",
+      "seconds": 36.6
+    },
+    {
+      "audio": "audio/note2.ogg",
+      "heard": "Parle ji ke 24 packet aaye aur tata namak 5 kg.",
+      "tools": [
+        "record_stock_in({\"items\": [{\"product\": \"Parle-G\", \"qty\": 24, \"unit\": \"packet\"}, {\"product\": \"Tata Salt\", \"qty\": 5, \"unit\": \"kg\"}]})"
+      ],
+      "reply": "Parle-G 24 packet aaye, Tata Salt 5 kg aaye. ✅  \nNow Maggi stock = 7 packet, Parle-G = 24 packet, Tata Salt = 5 kg.",
+      "seconds": 28.8
+    },
+    {
+      "audio": "audio/note3.ogg",
+      "heard": "Maggi ka rate 14 rupee hai",
+      "tools": [
+        "update_product({\"product\": \"Maggi\", \"sell_price\": 14})"
+      ],
+      "reply": "Maggi ka rate 14 rupee hai. ✅ Now Maggi sells for ₹14 per packet.",
+      "seconds": 19.6
+    },
+    {
+      "audio": "audio/note4.ogg",
+      "heard": "2 Maggi aur 5 Parle-G bik gaye.",
+      "tools": [
+        "record_sale({\"items\": [{\"product\": \"Maggi\", \"qty\": 2}, {\"product\": \"Parle-G\", \"qty\": 5}]})"
+      ],
+      "reply": "2 Maggi aur 5 Parle-G bik gaye.  \nMaggi stock ab 5 packet hai. ⚠️ Maggi sirf 5 packet bacha hai, order kar lo.",
+      "seconds": 24.7
+    },
+    {
+      "audio": "audio/note5.ogg",
+      "heard": "Maggi, kitna becha hai?",
+      "tools": [
+        "sales_report({\"period\": \"today\", \"product\": \"Maggi\"})"
+      ],
+      "reply": "Maggi ka becha 5 packet hai, ₹28. ✅",
+      "seconds": 17.8
+    },
+    {
+      "audio": "audio/note6.ogg",
+      "heard": "Aaj kitna becha?",
+      "tools": [
+        "sales_report({\"period\": \"today\"})"
+      ],
+      "reply": "Aaj becha 5 packet Maggi aur 5 packet Parle-G. Maggi ka becha ₹28. Parle-G ka rate nahi hai.",
+      "seconds": 17.5
+    }
+  ]
+}

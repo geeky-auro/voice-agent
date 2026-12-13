@@ -141,6 +141,8 @@ def record_stock_in(shop_id: str, items: list[dict]) -> dict:
                 pid, created = product["id"], False
             _move(c, shop_id, pid, "in", qty, note=item.get("note"))
         view = _view(_get(shop_id, pid))
+        # Stock that just arrived isn't news to warn about; warnings come with sales.
+        view.pop("LOW_STOCK", None), view.pop("low_stock_at", None)
         view["added"] = _num(qty)
         if created:
             view["new_product"] = True
